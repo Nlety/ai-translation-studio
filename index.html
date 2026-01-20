@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 翻译工坊 - AI Translation Studio</title>
+    <meta name="description" content="AI驱动的多语言智能翻译工具">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-teal-50 via-cyan-50 to-sky-100 font-sans">
+    <div id="app" class="min-h-screen flex flex-col">
+        <header class="px-6 py-4 backdrop-blur-sm bg-white/70 border-b border-white/20 sticky top-0 z-50">
+            <div class="max-w-5xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-lg shadow-teal-500/30">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1
+                            class="text-xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
+                            AI 翻译工坊</h1>
+                        <p class="text-xs text-gray-500">AI Translation Studio</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="btn-history"
+                        class="p-2 bg-white/80 hover:bg-white rounded-xl shadow-sm hover:shadow-md transition-all"
+                        title="历史记录">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </button>
+                    <button id="btn-settings"
+                        class="p-2 bg-white/80 hover:bg-white rounded-xl shadow-sm hover:shadow-md transition-all"
+                        title="设置">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-5xl mx-auto w-full p-6">
+            <!-- 翻译面板 -->
+            <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl shadow-gray-200/50 overflow-hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2">
+                    <!-- 源语言 -->
+                    <div class="p-6 border-b md:border-b-0 md:border-r border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <select id="source-lang"
+                                class="bg-teal-50 text-teal-700 font-medium px-4 py-2 rounded-xl border-0 focus:ring-2 focus:ring-teal-500">
+                                <option value="auto">自动检测</option>
+                                <option value="zh">中文</option>
+                                <option value="en">英语</option>
+                                <option value="ja">日语</option>
+                                <option value="ko">韩语</option>
+                                <option value="fr">法语</option>
+                                <option value="de">德语</option>
+                                <option value="es">西班牙语</option>
+                                <option value="ru">俄语</option>
+                            </select>
+                            <button id="btn-clear" class="text-gray-400 hover:text-gray-600 transition-colors"
+                                title="清空">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <textarea id="source-text" placeholder="输入要翻译的文本..."
+                            class="w-full h-64 resize-none bg-transparent border-0 focus:outline-none text-gray-700 text-lg leading-relaxed placeholder-gray-300"></textarea>
+                        <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+                            <span id="char-count" class="text-xs text-gray-400">0 字符</span>
+                            <button id="btn-copy-source" class="text-gray-400 hover:text-teal-600 transition-colors"
+                                title="复制">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 目标语言 -->
+                    <div class="p-6 bg-gradient-to-br from-teal-50/50 to-cyan-50/50">
+                        <div class="flex items-center justify-between mb-4">
+                            <select id="target-lang"
+                                class="bg-cyan-100 text-cyan-700 font-medium px-4 py-2 rounded-xl border-0 focus:ring-2 focus:ring-cyan-500">
+                                <option value="en">英语</option>
+                                <option value="zh">中文</option>
+                                <option value="ja">日语</option>
+                                <option value="ko">韩语</option>
+                                <option value="fr">法语</option>
+                                <option value="de">德语</option>
+                                <option value="es">西班牙语</option>
+                                <option value="ru">俄语</option>
+                            </select>
+                            <button id="btn-swap"
+                                class="p-2 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl shadow-md hover:shadow-lg transition-all"
+                                title="交换语言">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="target-text" class="w-full h-64 text-gray-700 text-lg leading-relaxed overflow-y-auto">
+                            <span class="text-gray-300">翻译结果将显示在这里...</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-4 pt-4 border-t border-teal-100/50">
+                            <button id="btn-save"
+                                class="text-teal-600 hover:text-teal-700 font-medium text-sm flex items-center gap-1 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                                </svg>
+                                保存
+                            </button>
+                            <button id="btn-copy-target" class="text-gray-400 hover:text-teal-600 transition-colors"
+                                title="复制">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 翻译按钮 -->
+                <div class="p-4 bg-gradient-to-r from-teal-500 to-cyan-500">
+                    <button id="btn-translate"
+                        class="w-full py-3 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                        </svg>
+                        开始翻译
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer class="px-6 py-4 text-center text-sm text-gray-400">
+            <p>Powered by AI • 基于阿里云 ESA 边缘存储</p>
+        </footer>
+    </div>
+
+    <!-- 示例文本区域 -->
+    <div id="examples-panel" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40">
+        <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3">
+            <span class="text-sm text-gray-500 font-medium">试试示例:</span>
+            <button
+                class="example-btn px-3 py-1.5 bg-teal-50 text-teal-600 text-sm rounded-lg hover:bg-teal-100 transition-all"
+                data-example="greeting">👋 问候语</button>
+            <button
+                class="example-btn px-3 py-1.5 bg-cyan-50 text-cyan-600 text-sm rounded-lg hover:bg-cyan-100 transition-all"
+                data-example="business">💼 商务邮件</button>
+            <button
+                class="example-btn px-3 py-1.5 bg-sky-50 text-sky-600 text-sm rounded-lg hover:bg-sky-100 transition-all"
+                data-example="tech">🔧 技术文档</button>
+            <button
+                class="example-btn px-3 py-1.5 bg-indigo-50 text-indigo-600 text-sm rounded-lg hover:bg-indigo-100 transition-all"
+                data-example="poetry">📜 诗词</button>
+        </div>
+    </div>
+
+    <!-- 历史记录侧边栏 -->
+    <div id="history-panel"
+        class="fixed inset-y-0 right-0 w-80 bg-white border-l border-gray-200 transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+            <h3 class="font-semibold text-gray-700">翻译历史</h3>
+            <button id="btn-close-history" class="text-gray-400 hover:text-gray-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div id="history-list" class="p-4 space-y-3 overflow-y-auto max-h-[calc(100vh-80px)]"></div>
+    </div>
+    <div id="history-overlay" class="fixed inset-0 bg-black/50 hidden z-40"></div>
+
+    <!-- 设置弹窗 -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800">模型设置</h3>
+                <button id="btn-close-settings" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">API 地址</label>
+                    <input id="api-url" type="text" placeholder="https://api.openai.com/v1"
+                        class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">API Key</label>
+                    <input id="api-key" type="password" placeholder="sk-..."
+                        class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">模型名称</label>
+                    <input id="model-name" type="text" placeholder="gpt-3.5-turbo"
+                        class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
+                <button id="btn-cancel-settings"
+                    class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl">取消</button>
+                <button id="btn-save-settings"
+                    class="px-4 py-2 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl shadow-md hover:shadow-lg">保存配置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-6 right-6 z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl px-6 py-4 flex items-center gap-3">
+            <div id="toast-icon" class="w-8 h-8 rounded-full flex items-center justify-center"></div>
+            <div>
+                <p id="toast-title" class="font-semibold text-gray-800"></p>
+                <p id="toast-message" class="text-sm text-gray-500"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载遮罩 -->
+    <div id="loading-overlay"
+        class="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-teal-200 border-t-teal-500 rounded-full animate-spin mx-auto mb-4">
+            </div>
+            <p id="loading-text" class="text-gray-600 font-medium">AI 正在翻译...</p>
+        </div>
+    </div>
+
+    <script src="js/aiService.js"></script>
+    <script src="js/storageService.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

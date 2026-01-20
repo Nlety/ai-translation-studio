@@ -1,0 +1,7 @@
+{
+    "name": "ai-translation-studio",
+    "entry": "./edge-functions/translation-storage.js",
+    "assets": {
+        "directory": "./"
+    }
+}
